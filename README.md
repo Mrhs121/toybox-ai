@@ -168,3 +168,5 @@ open .build/HuePick.app
 - **内置连通性诊断** — 支持直接在 App 内测试目标内网 `host:port` 的代理连通性
 
 下载 APK：[GitHub Releases](https://github.com/Mrhs121/toybox-ai/releases)
+
+<img src="./img/lan-tunnel.png" alt="LanTunnel" width="360" />
