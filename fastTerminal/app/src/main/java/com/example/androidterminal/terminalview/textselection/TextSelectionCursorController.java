@@ -35,7 +35,7 @@ public class TextSelectionCursorController implements CursorController {
     private final int ACTION_PASTE = 2;
     private final int ACTION_MORE = 3;
 
-    private static final int AUTO_SCROLL_EDGE_PX = 48;
+    private static final float AUTO_SCROLL_EDGE_DP = 24f;
     private static final long AUTO_SCROLL_INTERVAL_MS = 60L;
     private final Handler mAutoScrollHandler = new Handler(Looper.getMainLooper());
     private boolean mAutoScrollRunning = false;
@@ -50,8 +50,9 @@ public class TextSelectionCursorController implements CursorController {
                 stopAutoScroll();
                 return;
             }
-            terminalView.scrollSelectionBy(mAutoScrollDeltaRows);
-            applyMouseSelectionAt(mLastMouseX, mLastMouseY);
+            if (terminalView.scrollSelectionBy(mAutoScrollDeltaRows)) {
+                applyMouseSelectionAt(mLastMouseX, mLastMouseY);
+            }
             mAutoScrollHandler.postDelayed(this, AUTO_SCROLL_INTERVAL_MS);
         }
     };
@@ -114,11 +115,15 @@ public class TextSelectionCursorController implements CursorController {
             return;
         }
 
+        float edgePx = Math.min(
+            AUTO_SCROLL_EDGE_DP * terminalView.getResources().getDisplayMetrics().density,
+            height / 3f
+        );
         int delta = 0;
-        if (y < AUTO_SCROLL_EDGE_PX) {
-            delta = (y < AUTO_SCROLL_EDGE_PX / 2f) ? -2 : -1;
-        } else if (y > height - AUTO_SCROLL_EDGE_PX) {
-            delta = (y > height - AUTO_SCROLL_EDGE_PX / 2f) ? 2 : 1;
+        if (y < edgePx) {
+            delta = (y < edgePx / 2f) ? -2 : -1;
+        } else if (y > height - edgePx) {
+            delta = (y > height - edgePx / 2f) ? 2 : 1;
         }
 
         if (delta == 0) {
@@ -190,6 +195,9 @@ public class TextSelectionCursorController implements CursorController {
         stopAutoScroll();
         if (!isActive()) return false;
 
+        // prevent hide calls right after a show call, like long pressing the down key
+        // 300ms seems long enough that it wouldn't cause hide problems if action button
+        // is quickly clicked after the show, otherwise decrease it
         if (!force && System.currentTimeMillis() - mShowStartTime < 300) {
             return false;
         }
@@ -236,6 +244,7 @@ public class TextSelectionCursorController implements CursorController {
 
         TerminalBuffer screen = terminalView.mEmulator.getScreen();
         if (!" ".equals(screen.getSelectedText(mSelX1, mSelY1, mSelX1, mSelY1))) {
+            // Selecting something other than whitespace. Expand to word.
             while (mSelX1 > 0 && !"".equals(screen.getSelectedText(mSelX1 - 1, mSelY1, mSelX1 - 1, mSelY1))) {
                 mSelX1--;
             }
@@ -266,6 +275,7 @@ public class TextSelectionCursorController implements CursorController {
             @Override
             public boolean onActionItemClicked(ActionMode mode, MenuItem item) {
                 if (!isActive()) {
+                    // Fix issue where the dialog is pressed while being dismissed.
                     return true;
                 }
 
@@ -280,7 +290,7 @@ public class TextSelectionCursorController implements CursorController {
                         terminalView.mTermSession.onPasteTextFromClipboard();
                         break;
                     case ACTION_MORE:
-                        terminalView.stopTextSelectionMode();
+                        terminalView.stopTextSelectionMode(); //we stop text selection first, otherwise handles will show above popup
                         terminalView.showContextMenu();
                         break;
                 }
@@ -316,6 +326,7 @@ public class TextSelectionCursorController implements CursorController {
 
             @Override
             public void onDestroyActionMode(ActionMode mode) {
+                // Ignore.
             }
 
             @Override
@@ -494,10 +505,16 @@ public class TextSelectionCursorController implements CursorController {
         return mActionMode;
     }
 
+    /**
+     * @return true if this controller is currently used to move the start selection.
+     */
     public boolean isSelectionStartDragged() {
         return mStartHandle.isDragging();
     }
 
+    /**
+     * @return true if this controller is currently used to move the end selection.
+     */
     public boolean isSelectionEndDragged() {
         return mEndHandle.isDragging();
     }
@@ -527,4 +544,5 @@ public class TextSelectionCursorController implements CursorController {
     private boolean comesBefore(int rowA, int colA, int rowB, int colB) {
         return rowA < rowB || (rowA == rowB && colA <= colB);
     }
+
 }

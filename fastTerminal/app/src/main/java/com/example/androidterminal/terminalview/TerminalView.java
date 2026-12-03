@@ -544,11 +544,24 @@ public final class TerminalView extends View {
         mEmulator.sendMouseEvent(button, x, y, pressed);
     }
 
-    /** Perform a scroll, either from dragging the screen or by scrolling a mouse wheel. */
-    public void scrollSelectionBy(int rowsDown) {
-        if (mEmulator == null || rowsDown == 0) return;
-        doScroll(null, rowsDown);
+    /** Scroll the transcript viewport during text selection without forwarding mouse or key events. */
+    public boolean scrollSelectionBy(int rowsDown) {
+        if (mEmulator == null || rowsDown == 0
+            || mEmulator.isMouseTrackingActive()
+            || mEmulator.isAlternateBufferActive()) {
+            return false;
+        }
+        int minTopRow = -mEmulator.getScreen().getActiveTranscriptRows();
+        int nextTopRow = Math.min(0, Math.max(minTopRow, mTopRow + rowsDown));
+        if (nextTopRow == mTopRow) {
+            return false;
+        }
+        mTopRow = nextTopRow;
+        if (!awakenScrollBars()) invalidate();
+        return true;
     }
+
+    /** Perform a scroll, either from dragging the screen or by scrolling a mouse wheel. */
     void doScroll(MotionEvent event, int rowsDown) {
         boolean up = rowsDown < 0;
         int amount = Math.abs(rowsDown);
