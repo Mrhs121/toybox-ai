@@ -3,6 +3,19 @@ Toys written by ai
 
 用 ai 写的一些小玩具
 
+## 📂 目录导航
+
+| 项目 | 平台 | 简介 | 目录 |
+|---|---|---|---|
+| [📱 FastTerminal](#-fastterminal---fastterminal) | Android | 平板级横屏 SSH 客户端与伴随式 SFTP 文件浏览器 | [fastTerminal](./fastTerminal) |
+| [🖥️ Chat Viewer 桌面版](#️-chat-viewer-桌面版---chat-viewer) | macOS / Desktop | Electron 版 Claude Code & Codex 对话记录查看器 | [chat-viewer](./chat-viewer) |
+| [🧩 Codex 对话记录查看器](#-codex-对话记录查看器---codex-chat-viewerhtml) | Web (单文件) | 免安装浏览与导出 `~/.codex/sessions/` 会话记录 | [codex-chat-viewer.html](./codex-chat-viewer.html) |
+| [💬 LLM Chat](#-llm-chat---llm-chat) | Android | 支持 OpenAI 兼容 API 的流式大模型聊天客户端 | [llm-chat](./llm-chat) |
+| [📝 Markdown Viewer](#-markdown-viewer---markdown-viewer) | macOS | 原生 SwiftUI Markdown 查看与实时编辑器 | [markdown-viewer](./markdown-viewer) |
+| [🎨 HuePick 屏幕取色](#-huepick-屏幕取色---huepick) | macOS | 常驻菜单栏的原生取色、配色与对比度工具 | [huepick](./huepick) |
+| [🏪 Mini POS 小店收银](#-mini-pos-小店收银---mini-pos) | Android | 面向小店与便利店的连续扫码收银与经营统计工具 | [mini-pos](./mini-pos) |
+| [🌐 LanTunnel 局域网代理隧道](#-lantunnel-局域网代理隧道---lantunnel) | Android | SOCKS5 + HTTP 双协议局域网代理，方便共享手机 VPN | [lan-tunnel](./lan-tunnel) |
+
 ## 📱 FastTerminal - [fastTerminal](./fastTerminal)
 
 一个把 PC 端终端体验搬到 Android 上的 SSH 客户端，专为横屏平板、外接键盘和鼠标设计。
