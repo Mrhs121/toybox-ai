@@ -21,7 +21,13 @@ jobs:
           distribution: 'zulu'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        run: |
+          ANDROID_SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$ANDROID_SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK" >> "$GITHUB_ENV"
+          SDK_MANAGER=$(find "$ANDROID_SDK/cmdline-tools" -maxdepth 3 -name sdkmanager -type f | sort -V | tail -n 1)
+          { yes || true; } | "$SDK_MANAGER" --sdk_root="$ANDROID_SDK" --licenses >/dev/null
+          "$SDK_MANAGER" --sdk_root="$ANDROID_SDK" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Decode keystore
         env:
@@ -45,7 +51,9 @@ jobs:
 
       - name: Build release APK
         working-directory: fastTerminal
-        run: ./gradlew assembleRelease
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
