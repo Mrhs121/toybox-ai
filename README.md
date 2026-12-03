@@ -105,6 +105,33 @@ swift run MarkdownViewer
 
 ![Markdown Viewer](./markdown-viewer/screenshot.png)
 
+## 🎨 HuePick 屏幕取色 - [huepick](./huepick)
+
+一个常驻 macOS 菜单栏的原生屏幕颜色采集小工具，按 `⌥⌘C` 随时取色，顺手完成格式转换、配色与收藏。
+
+**核心特性：**
+
+- **原生屏幕取色** — 基于系统 `NSColorSampler`，无需屏幕录制权限，带放大镜像素预览
+- **全局快捷键** — `⌥⌘C` 在任意 App 中直接唤起取色
+- **四种格式** — HEX / RGB / HSL / HSB 实时切换，一键复制
+- **配色与对比度** — 类似色、互补色、三角色等配色方案，9 级明度梯度，WCAG AA/AAA 对比度
+- **最近与收藏** — 最近 48 次取色自动持久化，收藏颜色跨重启保留
+- **菜单栏常驻** — 无 Dock 图标，菜单栏图标实时显示当前颜色，取色后可自动复制
+
+系统要求：macOS 14.0 (Sonoma) 或更高版本
+
+下载 Universal 版：[GitHub Releases](https://github.com/Mrhs121/toybox-ai/releases)
+
+构建运行：
+
+```bash
+cd huepick
+bash build-app.sh
+open .build/HuePick.app
+```
+
+![HuePick](./huepick/screenshot.png)
+
 ## 🏪 Mini POS 小店收银 - [mini-pos](./mini-pos)
 
 一个专为小超市、便利店、小卖铺设计的 Android 收银 App。
