@@ -83,7 +83,16 @@ class NetworkMonitor(context: Context) {
                 val iface = ifaces.nextElement()
                 if (!iface.isUp || iface.isLoopback) continue
                 val name = iface.name.lowercase()
-                if (name.startsWith("tun") || name.startsWith("ppp") || name.startsWith("utun") || name.startsWith("dummy")) {
+                if (name.startsWith("tun") ||
+                    name.startsWith("ppp") ||
+                    name.startsWith("utun") ||
+                    name.startsWith("dummy") ||
+                    name.startsWith("rmnet") ||
+                    name.startsWith("ccmni") ||
+                    name.startsWith("pdp") ||
+                    name.startsWith("wwan") ||
+                    name.startsWith("clat")
+                ) {
                     continue
                 }
                 val enumAddrs = iface.inetAddresses

@@ -22,6 +22,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -313,22 +314,28 @@ private fun HeaderBar(netInfo: NetworkInfoSnapshot, onRefresh: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Column {
+        Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = "LanTunnel",
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
                 color = TextPrimary,
+                maxLines = 1,
             )
             Text(
-                text = "SOCKS5 + HTTP 双协议局域网代理隧道",
+                text = "SOCKS5 / HTTP 代理隧道",
                 style = MaterialTheme.typography.bodySmall,
                 color = TextSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             VpnBadge(vpnActive = netInfo.vpnActive)
             IconButton(
                 onClick = onRefresh,
@@ -373,6 +380,8 @@ private fun VpnBadge(vpnActive: Boolean) {
                 color = fg,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                softWrap = false,
             )
         }
     }
@@ -594,6 +603,7 @@ private fun EndpointsCard(
             val socksUrl = "socks5h://${authPrefix}$primaryIp:$port"
             val httpUrl = "http://${authPrefix}$primaryIp:$port"
             val exportCmd = "export all_proxy=$socksUrl http_proxy=$httpUrl https_proxy=$httpUrl"
+            val exportDisplay = "export all_proxy=$socksUrl\nexport http_proxy=$httpUrl\nexport https_proxy=$httpUrl"
 
             CopyableRow(
                 label = "SOCKS5 (推荐 socks5h 走手机侧 DNS 解析内网域名)",
@@ -607,7 +617,8 @@ private fun EndpointsCard(
             )
             CopyableRow(
                 label = "终端一键环境变量",
-                value = exportCmd,
+                value = exportDisplay,
+                singleLineScroll = true,
                 onCopy = { copyText(context, exportCmd) },
             )
         }
@@ -615,7 +626,12 @@ private fun EndpointsCard(
 }
 
 @Composable
-private fun CopyableRow(label: String, value: String, onCopy: () -> Unit) {
+private fun CopyableRow(
+    label: String,
+    value: String,
+    singleLineScroll: Boolean = false,
+    onCopy: () -> Unit,
+) {
     Surface(
         color = SurfaceElevated,
         shape = RoundedCornerShape(12.dp),
@@ -630,12 +646,20 @@ private fun CopyableRow(label: String, value: String, onCopy: () -> Unit) {
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(text = label, fontSize = 11.sp, color = TextSecondary)
-                Spacer(modifier = Modifier.height(2.dp))
+                Spacer(modifier = Modifier.height(3.dp))
+                val valueModifier = if (singleLineScroll) {
+                    Modifier.horizontalScroll(rememberScrollState())
+                } else {
+                    Modifier
+                }
                 Text(
                     text = value,
-                    fontSize = 13.sp,
+                    fontSize = if (singleLineScroll) 11.5.sp else 13.sp,
+                    lineHeight = if (singleLineScroll) 17.sp else 18.sp,
                     fontFamily = FontFamily.Monospace,
                     color = TextPrimary,
+                    softWrap = !singleLineScroll,
+                    modifier = valueModifier,
                 )
             }
             Icon(
@@ -702,7 +726,9 @@ private fun DiagnosticsCard(
                         contentColor = if (running) Color(0xFF04131E) else TextSecondary,
                     ),
                     shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.height(52.dp),
+                    modifier = Modifier
+                        .padding(top = 6.dp)
+                        .height(56.dp),
                 ) {
                     Text(if (testing) "测试中" else "自检")
                 }
@@ -784,7 +810,13 @@ private fun SettingsCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     Icon(Icons.Rounded.Lock, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(18.dp))
                     Column {
                         Text("启用账号密码鉴权", color = TextPrimary, fontSize = 14.sp)
