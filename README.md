@@ -154,3 +154,17 @@ open .build/HuePick.app
 | 收款码结算 | 经营分析 | 订单明细 |
 |:---:|:---:|:---:|
 | ![收款码结算](./mini-pos/screenshots/qrcode.jpg) | ![经营分析](./mini-pos/screenshots/stats.jpg) | ![订单明细](./mini-pos/screenshots/order-detail.jpg) |
+
+## 🌐 LanTunnel 局域网代理隧道 - [lan-tunnel](./lan-tunnel)
+
+一个运行在 Android 上的轻量级 SOCKS5 + HTTP/HTTPS 双协议局域网代理服务端，方便局域网内的电脑或其它设备通过手机共享公司 VPN。
+
+**核心特性：**
+
+- **单端口双协议自动识别** — 默认监听 `0.0.0.0:1080`，同时支持 SOCKS5（含 `socks5h` 手机端 DNS 解析）和 HTTP / HTTPS `CONNECT`
+- **无缝共享手机 VPN** — 无需 Root，出站连接自动沿用系统生效的 `VpnService` 路由与内网 DNS
+- **前台保活与快捷开关** — 前台服务 + 唤醒锁 + Wi-Fi 锁保障息屏不断连，支持系统下拉快捷磁贴一键启停
+- **安全鉴权与实时监控** — 可选账号密码鉴权，实时显示 VPN 状态、Wi-Fi/热点/USB 共享 IP、活跃连接、TX/RX 流量与连接日志
+- **内置连通性诊断** — 支持直接在 App 内测试目标内网 `host:port` 的代理连通性
+
+下载 APK：[GitHub Releases](https://github.com/Mrhs121/toybox-ai/releases)
