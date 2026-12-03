@@ -14,7 +14,7 @@ Toys written by ai
 | [📝 Markdown Viewer](#-markdown-viewer---markdown-viewer) | macOS | 原生 SwiftUI Markdown 查看与实时编辑器 | [markdown-viewer](./markdown-viewer) |
 | [🎨 HuePick 屏幕取色](#-huepick-屏幕取色---huepick) | macOS | 常驻菜单栏的原生取色、配色与对比度工具 | [huepick](./huepick) |
 | [🏪 Mini POS 小店收银](#-mini-pos-小店收银---mini-pos) | Android | 面向小店与便利店的连续扫码收银与经营统计工具 | [mini-pos](./mini-pos) |
-| [🌐 LanTunnel 局域网代理隧道](#-lantunnel-局域网代理隧道---lantunnel) | Android | SOCKS5 + HTTP 双协议局域网代理，方便共享手机 VPN | [lan-tunnel](./lan-tunnel) |
+| [🌐 LanTunnel 局域网代理隧道](#-lantunnel-局域网代理隧道---lan-tunnel) | Android | SOCKS5 + HTTP 双协议局域网代理，方便共享手机 VPN | [lan-tunnel](./lan-tunnel) |
 
 ## 📱 FastTerminal - [fastTerminal](./fastTerminal)
 
