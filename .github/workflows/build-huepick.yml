@@ -1,0 +1,89 @@
+name: Build HuePick
+
+on:
+  push:
+    paths:
+      - 'huepick/**'
+      - '.github/workflows/build-huepick.yml'
+  pull_request:
+    paths:
+      - 'huepick/**'
+      - '.github/workflows/build-huepick.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build universal macOS app
+    runs-on: macos-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          swift --version
+          xcodebuild -version
+
+      - name: Run core tests
+        working-directory: huepick
+        run: swift test
+
+      - name: Build universal app
+        working-directory: huepick
+        env:
+          HUEPICK_UNIVERSAL: '1'
+        run: |
+          chmod +x build-app.sh
+          ./build-app.sh
+
+      - name: Verify app bundle
+        working-directory: huepick
+        run: |
+          xcrun lipo -info .build/HuePick.app/Contents/MacOS/HuePick
+          codesign --verify --deep --strict --verbose=2 .build/HuePick.app
+          plutil -lint .build/HuePick.app/Contents/Info.plist
+
+      - name: Package app
+        working-directory: huepick/.build
+        run: zip -r -X -y HuePick.zip HuePick.app
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HuePick-macOS-universal
+          path: huepick/.build/HuePick.zip
+          if-no-files-found: error
+          retention-days: 30
+
+  create-release:
+    name: Create GitHub release
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Get date
+        id: date
+        run: echo "date=$(date +'%Y-%m-%d')" >> "$GITHUB_OUTPUT"
+
+      - name: Download artifact
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: huepick-${{ steps.date.outputs.date }}-${{ github.run_number }}
+          name: HuePick ${{ steps.date.outputs.date }}
+          files: artifacts/**/*.zip
+          draft: false
+          prerelease: false
+          generate_release_notes: true

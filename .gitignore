@@ -5,3 +5,7 @@ keystore.properties
 # Markdown Viewer
 markdown-viewer/.build/
 markdown-viewer/.swiftpm/
+
+# HuePick
+huepick/.build/
+huepick/.swiftpm/
